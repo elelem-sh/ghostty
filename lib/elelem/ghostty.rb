@@ -3,6 +3,7 @@
 require "fiddle"
 require_relative "ghostty/library"
 require_relative "ghostty/screen"
+require_relative "ghostty/mirror"
 
 module Elelem
   module Ghostty
