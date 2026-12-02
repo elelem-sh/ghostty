@@ -6,7 +6,7 @@ require_relative "../lib/elelem/ghostty"
 
 class MirrorTest < Minitest::Test
   def setup
-    @stream = StringIO.new
+    @stream = StringIO.new(+"")
     @mirror = Elelem::Ghostty::Mirror.new(@stream)
   end
 
@@ -18,5 +18,17 @@ class MirrorTest < Minitest::Test
   def test_newline_starts_a_fresh_line
     @mirror.print("one\ntwo")
     assert_equal "one\ntwo", @mirror.screen.to_s
+  end
+
+  def test_records_what_the_client_types
+    mirror = Elelem::Ghostty::Mirror.new(StringIO.new("y\n"))
+    assert_equal ["y\n", "y"], [mirror.gets, mirror.screen.to_s]
+  end
+
+  def test_redraw_clears_and_repaints_without_recording
+    @mirror.print("one")
+    @stream.string = +""
+    @mirror.redraw
+    assert_equal ["\e[2J#{@mirror.screen.to_vt}", "one"], [@stream.string, @mirror.screen.to_s]
   end
 end

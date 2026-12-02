@@ -17,12 +17,19 @@ module Elelem
       end
 
       def print(*texts)
-        texts.each { |text| @screen.write(text.to_s.gsub(/(?<!\r)\n/, "\r\n")) }
+        texts.each { |text| record(text) }
         @stream.print(*texts)
       end
 
+      def gets = @stream.gets.tap { |line| record(line) }
+      def redraw = @stream.print("\e[2J#{@screen.to_vt}")
+
       def flush = @stream.flush
       def winsize = @stream.winsize
+
+      private
+
+      def record(text) = @screen.write(text.to_s.gsub(/(?<!\r)\n/, "\r\n"))
     end
   end
 end

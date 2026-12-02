@@ -21,6 +21,6 @@ Gem::Specification.new do |spec|
   spec.files = Dir["LICENSE.txt", "lib/**/*.rb"]
   spec.require_paths = ["lib"]
 
-  spec.add_dependency "elelem", ">= 0.19", "< 1"
+  spec.add_dependency "elelem", ">= 0.20", "< 1"
   spec.add_dependency "fiddle", "~> 1.1", ">= 1.1.8"
 end

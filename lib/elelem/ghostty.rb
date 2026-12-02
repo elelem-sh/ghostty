@@ -14,7 +14,5 @@ module Elelem
 end
 
 Elelem.configure do |config|
-  mirror = Elelem::Ghostty::Mirror.new($stdout)
-  config.output { Elelem::Terminal.new(stream: mirror) }
-  at_exit { File.write(ENV["GHOSTTY_SCREEN"], mirror.screen.to_s) if ENV["GHOSTTY_SCREEN"] }
+  config.stream { |io| Elelem::Ghostty::Mirror.new(io) }
 end
