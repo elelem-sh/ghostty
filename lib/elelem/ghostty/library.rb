@@ -17,6 +17,8 @@ module Elelem
         ghostty_formatter_free: [[P], VOID],
         ghostty_free: [[P, P, SIZE], VOID]
       }.freeze
+      NAMES = %w[libghostty-vt.so.1 libghostty-vt.1.dylib].freeze
+      CANDIDATES = (NAMES.map { File.join(__dir__, "native", it) } + NAMES).freeze
 
       def self.releaser(lib, terminal, formatter)
         proc do
@@ -25,8 +27,18 @@ module Elelem
         end
       end
 
-      def initialize(path: ENV.fetch("GHOSTTY_VT_LIB", "libghostty-vt.so.1"))
-        @handle = Fiddle.dlopen(path)
+      def self.open(paths)
+        paths.lazy.filter_map { attempt(it) }.first or raise LoadError, "no libghostty-vt in #{paths.join(", ")}"
+      end
+
+      def self.attempt(path)
+        Fiddle.dlopen(path)
+      rescue Fiddle::DLError
+        nil
+      end
+
+      def initialize(paths: CANDIDATES)
+        @handle = Library.open(paths)
         @functions = SIGNATURES.to_h { |name, (args, ret)| [name, Fiddle::Function.new(@handle[name.to_s], args, ret)] }
       end
 
