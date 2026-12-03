@@ -14,5 +14,5 @@ module Elelem
 end
 
 Elelem.configure do |config|
-  config.stream { |io| Elelem::Ghostty::Mirror.new(io) }
+  config.stream { |io| Elelem::Ghostty::Mirror.new(io) } if Elelem::Ghostty::Library.available?
 end

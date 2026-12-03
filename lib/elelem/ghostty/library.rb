@@ -31,6 +31,10 @@ module Elelem
         paths.lazy.filter_map { attempt(it) }.first or raise LoadError, "no libghostty-vt in #{paths.join(", ")}"
       end
 
+      def self.available?(paths = CANDIDATES)
+        paths.any? { attempt(it) }
+      end
+
       def self.attempt(path)
         Fiddle.dlopen(path)
       rescue Fiddle::DLError
