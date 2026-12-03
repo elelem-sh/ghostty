@@ -1,4 +1,4 @@
-name: Gems
+name: Release
 
 on:
   push:
