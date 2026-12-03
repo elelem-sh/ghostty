@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.2](https://github.com/elelem-sh/ghostty/compare/v0.1.1...v0.1.2) (2026-12-03)
+
+
+### Bug Fixes
+
+* skip the mirror when libghostty-vt is missing ([cb53160](https://github.com/elelem-sh/ghostty/commit/cb531606fc7fe9a2d7c13681dca0458e4a05b7a0))
+
 ## [0.1.1](https://github.com/elelem-sh/ghostty/compare/v0.1.0...v0.1.1) (2026-12-03)
 
 
