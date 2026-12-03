@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.1](https://github.com/elelem-sh/ghostty/compare/v0.1.0...v0.1.1) (2026-12-03)
+
+
+### Bug Fixes
+
+* name the gem owner so trusted publishing can create elelem-ghostty ([08f163d](https://github.com/elelem-sh/ghostty/commit/08f163d33b73806997a9452814214ef21873f877))
+
 ## 0.1.0 (2026-12-03)
 
 
