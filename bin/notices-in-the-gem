@@ -1,0 +1,26 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require "rubygems/package"
+
+NOTICES = %w[
+  vendor/ghostty/LICENSE
+  vendor/ghostty/pkg/simdutf/vendor/LICENSE-APACHE
+  vendor/ghostty/pkg/simdutf/vendor/LICENSE-MIT
+  vendor/notices/highway/LICENSE
+  vendor/notices/highway/LICENSE-BSD3
+  vendor/notices/translate_c/LICENSE
+  vendor/notices/uucode/LICENSE.md
+  vendor/notices/uucode/LICENSE_Bjoern_Hoehrmann
+  vendor/notices/uucode/LICENSE_unicode
+  vendor/notices/wuffs/LICENSE
+  vendor/notices/wuffs/LICENSE-APACHE
+  vendor/notices/wuffs/LICENSE-MIT
+].freeze
+
+gem = Gem::Package.new(ARGV.fetch(0))
+name = gem.spec.full_name
+missing = NOTICES - gem.contents
+
+abort "#{name} links code whose notice it leaves behind: #{missing.join(", ")}" unless missing.empty?
+puts "#{name} carries the notice of everything it links:", NOTICES

@@ -19,6 +19,13 @@ Gem::Specification.new do |spec|
   spec.metadata["rubygems_mfa_required"] = "true"
 
   spec.files = Dir["LICENSE.txt", "lib/**/*.rb"]
+  prebuilt_for = ENV.fetch("ELELEM_GHOSTTY_PLATFORM", "")
+  unless prebuilt_for.empty?
+    spec.platform = prebuilt_for
+    spec.files += Dir["lib/elelem/ghostty/native/*", "vendor/notices/**/*"]
+    spec.files += Dir["vendor/ghostty/LICENSE", "vendor/ghostty/pkg/simdutf/vendor/LICENSE-*"]
+    spec.licenses += ["Apache-2.0", "Unicode-3.0"]
+  end
   spec.require_paths = ["lib"]
 
   spec.add_dependency "elelem", ">= 0.20", "< 1"
