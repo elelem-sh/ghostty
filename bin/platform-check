@@ -1,0 +1,12 @@
+#!/bin/sh
+
+set -eu
+[ -n "${DEBUG:-}" ] && set -x
+
+gem install --no-document "$1"
+ruby -r elelem/ghostty -e '
+  library = Elelem::Ghostty::Library.new(paths: Elelem::Ghostty::Library::CANDIDATES.first(2))
+  screen = Elelem::Ghostty::Screen.new(library: library).write("a\rX")
+  abort "the bundled libghostty-vt drew #{screen.to_s.inspect}" unless screen.to_s == "X"
+  puts "the bundled libghostty-vt draws a screen"
+'

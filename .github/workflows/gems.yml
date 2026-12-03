@@ -1,0 +1,91 @@
+name: Gems
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  prebuilt:
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [x86_64-linux-gnu, aarch64-linux-gnu, x86_64-darwin, arm64-darwin]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+          submodules: true
+      - uses: ruby/setup-ruby@3ff19f5e2baf30647122352b96108b1fbe250c64 # v1.299.0
+        with:
+          ruby-version: "4.0"
+      - run: bin/zig "$RUNNER_TEMP/zig" >> "$GITHUB_PATH"
+      - run: bin/portable-gem ${{ matrix.platform }}
+      - if: endsWith(matrix.platform, '-linux-gnu')
+        run: |
+          floor=$(objdump -T lib/elelem/ghostty/native/libghostty-vt.so.1 | grep -o 'GLIBC_[0-9.]*' | sort -uV | tail -1)
+          echo "needs $floor"
+          test "$(printf '%s\nGLIBC_2.28\n' "$floor" | sort -V | tail -1)" = GLIBC_2.28
+      - run: ruby bin/notices-in-the-gem elelem-ghostty-*-${{ matrix.platform }}.gem
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: gem-${{ matrix.platform }}
+          path: elelem-ghostty-*.gem
+          if-no-files-found: error
+
+  linux-install:
+    needs: prebuilt
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            platform: x86_64-linux-gnu
+          - os: ubuntu-24.04-arm
+            platform: aarch64-linux-gnu
+    runs-on: ${{ matrix.os }}
+    container: fedora:44
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - run: dnf install -y -q ruby rubygems
+      - run: if command -v cc gcc clang zig; then exit 1; fi
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: gem-${{ matrix.platform }}
+      - run: bin/platform-check elelem-ghostty-*-${{ matrix.platform }}.gem
+
+  macos-install:
+    needs: prebuilt
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-15
+            platform: arm64-darwin
+          - os: macos-15-intel
+            platform: x86_64-darwin
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: ruby/setup-ruby@3ff19f5e2baf30647122352b96108b1fbe250c64 # v1.299.0
+        with:
+          ruby-version: "4.0"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: gem-${{ matrix.platform }}
+      - run: bin/platform-check elelem-ghostty-*-${{ matrix.platform }}.gem

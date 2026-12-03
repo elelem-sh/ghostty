@@ -1,0 +1,14 @@
+#!/bin/sh
+
+set -eu
+[ -n "${DEBUG:-}" ] && set -x
+
+dir=$1
+tarball=zig-x86_64-linux-0.17.1.tar.xz
+sha256=3581863e3cbcfd0fce0efc682ce7e9e93da96668a977791d356a26d2a7e9b17a
+
+mkdir -p "$dir"
+curl -fsSL -o "$dir/$tarball" "https://ziglang.org/download/0.17.1/$tarball"
+echo "$sha256  $dir/$tarball" | sha256sum -c - >&2
+tar -xJf "$dir/$tarball" -C "$dir" --strip-components=1
+echo "$dir"
